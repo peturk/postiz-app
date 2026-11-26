@@ -17,7 +17,7 @@ First comment: next item in Postiz `value[]` (`facebook.provider.ts` `comment()`
 
 ### Step 1: Color text post
 
-Use this when the type has no media (this-or-that, favorite, finish-the-line).
+Use this when the type has no media (this-or-that, favorite, finish-the-line, moment).
 
 - `settings.post_type`: `post`
 - `settings.text_format_preset_id`: one of the brand Skill's locked presets (a subset of `FACEBOOK_PRESETS`)
