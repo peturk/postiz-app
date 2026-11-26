@@ -15,14 +15,13 @@ Prior art: Claude Hopkins, *Scientific Advertising* (Founders episode, YouTube `
 
 ### Step 1: Ask
 
-The post is a question or a two-way choice.
 Do not announce. Do not lecture.
 
 ### Step 2: Never instruct the interaction format (engagement-bait rule)
 
 Meta demotes engagement bait - posts or comments instructing people to react, share, or comment specific tokens ("comment 1 or 2", "comment YES", emoji votes) - including bait placed in the Page's own first comment, and at Page level when habitual.
 Evidence: `docs/agents/fleet/2026-08-31-fb-social-research/research-fb-mechanics.md` section 1.
-A genuine question people answer in their own words (dragon, mermaid, the job they ran today) is the spared class.
+A genuine question people answer in their own words (dreki, hafmeyja, verkið í dag) is the spared class.
 Asking for help, advice, or recommendations is explicitly spared.
 Never command a number, a word, an emoji, or a reaction, in the hook or in any comment.
 

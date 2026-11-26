@@ -32,7 +32,7 @@ Do not claim or chase preferential reach for backgrounds.
 
 Meta demotes posts AND comments that instruct reactions, shares, or token comments; Page-level demotion applies when it is a habit.
 The first comment is a comment - bait there is still bait.
-First comment is for flavor, context, a link, or a signature; links belong in the first comment rather than the body (keeps the post native).
+First comment is for flavor, context, or a link; links belong in the first comment rather than the body (keeps the post native).
 
 ### Step 3: Photo or video post
 

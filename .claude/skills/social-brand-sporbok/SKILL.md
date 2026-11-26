@@ -79,4 +79,4 @@ Solution: drop landmarks. Keep weather, vans, sites, tools.
 
 Issue: copy is grammatical Icelandic but sounds like translated SaaS marketing
 Cause: composing in English and converting
-Solution: compose in Icelandic from the work itself; a native editorial pass gates approval
+Solution: compose in Icelandic from the work itself; if it still sounds translated, return NEEDS_WORK
