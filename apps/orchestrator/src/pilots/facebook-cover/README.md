@@ -28,6 +28,13 @@ Store secrets in the credential control plane and inject them into the worker en
 | `TEMPORAL_TLS` | Set to `true` to enable TLS without an API key |
 | `TEMPORAL_API_KEY` | Optional Temporal API key |
 
+## Live cover copy behavior
+
+On November 26, 2026, Meta returned success for a live cover change and assigned a new Photo ID to the cover.
+The live cover and selected photo returned byte-identical images at 2,031 by 774 pixels.
+The workflow currently checks the Photo ID during apply and restore.
+Add verification of the Page-owned image before using a timed run on a Page that returns cover copies.
+
 ## Run a pilot
 
 Preflight reads Graph v27 and prints the Page name, regular cover ID, and temporary cover ID.
