@@ -7,7 +7,7 @@ description: Text-only post shape delivering one value beat - a story detail, ri
 
 Shape only.
 Brand, move, and channel rules live in other Skills.
-This is the no-media sibling of `still`: when there is a real photo, use `still`; when the moment is told in words on a color card, use this.
+A real photo is not this type. Do not drop it to make a color card.
 
 ## Instructions
 
