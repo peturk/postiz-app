@@ -75,4 +75,4 @@ Solution: rewrite to a parent at bedtime
 
 Issue: copy is grammatical Icelandic but sounds translated
 Cause: composing in English and converting
-Solution: compose in Icelandic from the start; a native editorial pass gates approval
+Solution: compose in Icelandic from the start; if it still sounds translated, return NEEDS_WORK

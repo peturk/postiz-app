@@ -43,4 +43,4 @@ Solution: ask about one concrete habit or favorite
 
 Issue: the question interrogates instead of invites
 Cause: "why" phrasing or a quiz tone
-Solution: ask "which" or "what", never "why do you not"
+Solution: ask "hvaða" or "hvað", never "af hverju ekki"

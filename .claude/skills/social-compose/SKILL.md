@@ -40,13 +40,9 @@ Topic stays on the Ticket.
 Do not invent a new marketing move.
 
 The hook is the headline.
-Hopkins (*Scientific Advertising*, Founders `9YrcSWczGdg`): a headline change can multiply returns five to ten times.
-Spend the characters on picking the right reader, not on setup.
-
-Be specific.
-"78-second shave" beats "quick shave".
-Name the two options. Name the weather. Name the story.
-Platitudes are a fail.
+Spend the characters on the right reader, not on setup.
+Name the two options, the weather, or the story.
+A generality fails.
 
 ### Step 4: Emit this JSON and nothing else
 
@@ -110,7 +106,7 @@ On failure, return `NEEDS_WORK` with the failing check. Do not post.
 
 ## Examples
 
-Ticket: yarnkin, engage, this-or-that, facebook, `Dragon or mermaid tonight?`
+Ticket: yarnkin, engage, this-or-that, facebook, `Dreki eða hafmeyja í kvöld?`
 Result draft: hook in `posts[0].value[0]`, optional flavor in `posts[0].value[1]`, empty image, a locked Yarnkin preset, `type: draft`.
 
 ## Troubleshooting
