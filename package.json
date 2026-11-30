@@ -37,7 +37,9 @@
     "docker-build": "./var/docker/docker-build.sh",
     "docker-create": "./var/docker/docker-create.sh",
     "postinstall": "pnpm run prisma-generate",
-    "test": "jest --coverage --detectOpenHandles --reporters=default --reporters=jest-junit"
+    "test": "jest --coverage --detectOpenHandles --reporters=default --reporters=jest-junit",
+    "test:node": "node --test apps/backend/test/*.test.cjs apps/orchestrator/test/facebook-messenger-pilot.integration.cjs",
+    "check": "pnpm run build:backend && pnpm run build:orchestrator && pnpm run test:node"
   },
   "dependencies": {
     "@ag-ui/mastra": "^1.0.1",

@@ -29,8 +29,8 @@ export class IntegrationTriggerTool implements AgentToolInterface {
       mcp: {
         annotations: {
           title: 'Trigger Integration Tool',
-          readOnlyHint: true,
-          destructiveHint: false,
+          readOnlyHint: false,
+          destructiveHint: true,
           idempotentHint: false,
           openWorldHint: true,
         },
@@ -50,11 +50,19 @@ export class IntegrationTriggerTool implements AgentToolInterface {
         ),
       }),
       outputSchema: z.object({
-        output: z.array(z.record(z.string(), z.any())),
+        output: z.union([
+          z.array(z.record(z.string(), z.any())),
+          z.record(z.string(), z.any()),
+          z.string(),
+        ]),
       }),
       execute: async (inputData, context) => {
         checkAuth(inputData, context);
-        console.log('triggerTool', inputData);
+        console.log(
+          'triggerTool',
+          inputData.integrationId,
+          inputData.methodName
+        );
         const organizationId = JSON.parse(
           (context?.requestContext as any)?.get('organization') as string
         ).id;
@@ -99,7 +107,10 @@ export class IntegrationTriggerTool implements AgentToolInterface {
             const load = await integrationProvider[inputData.methodName](
               getIntegration.token,
               inputData.dataSchema.reduce(
-                (all: Record<string, string>, current: { key: string; value: string }) => ({
+                (
+                  all: Record<string, string>,
+                  current: { key: string; value: string }
+                ) => ({
                   ...all,
                   [current.key]: current.value,
                 }),
@@ -140,7 +151,9 @@ export class IntegrationTriggerTool implements AgentToolInterface {
               } else {
               }
             }
-            return { output: 'Unexpected error' };
+            return {
+              output: err instanceof Error ? err.message : 'Unexpected error',
+            };
           }
         }
       },

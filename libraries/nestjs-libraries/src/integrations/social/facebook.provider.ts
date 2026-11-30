@@ -22,6 +22,11 @@ import { Integration } from '@prisma/client';
 import { hasExtension } from '@gitroom/helpers/utils/has.extension';
 import { timer } from '@gitroom/helpers/utils/timer';
 import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
+import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
+import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
+
+// Granted on connect for the Page tools (cover, picture, Messenger).
+const pageToolScopes = ['pages_manage_metadata', 'pages_messaging'];
 
 @Rules(
   "Facebook posts can be text only, or include photos or a video. If it's a story, it must have at least one attachment (photo or video), and each media is published as a separate story."
@@ -37,6 +42,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
     'pages_manage_engagement',
     'pages_read_engagement',
     'read_insights',
+    ...pageToolScopes,
   ];
   override maxConcurrentJob = 500; // Facebook has reasonable rate limits
   editor = 'normal' as const;
@@ -115,7 +121,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       return {
         type: 'bad-body' as const,
         value: 'Invalid file',
-      }
+      };
     }
 
     if (body.indexOf('1404102') > -1) {
@@ -245,7 +251,9 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
           `${process.env.FRONTEND_URL}/integrations/social/facebook`
         )}` +
         `&state=${state}` +
-        `&scope=${this.scopes.join(',')}`,
+        `&scope=${this.scopes.join(',')}` +
+        // Ask again for permissions declined earlier, such as the Page tool scopes.
+        '&auth_type=rerequest',
       codeVerifier: makeId(10),
       state,
     };
@@ -307,7 +315,11 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
     const permissions = data
       .filter((d: any) => d.status === 'granted')
       .map((p: any) => p.permission);
-    this.checkScopes(this.scopes, permissions);
+    // Page tools are optional: declining their scopes must not block publishing.
+    this.checkScopes(
+      this.scopes.filter((scope) => !pageToolScopes.includes(scope)),
+      permissions
+    );
 
     const { id, name, picture } = await (
       await fetch(
@@ -881,7 +893,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         // below makes the activity succeed and Facebook's error would otherwise
         // be swallowed silently.
         console.warn(
-          'Facebook rejected text_format_preset_id — dropping the background and publishing as plain text',
+          'Facebook rejected text_format_preset_id - dropping the background and publishing as plain text',
           {
             preset: presetId,
             facebook: (err as any)?.details?.[0]?.json,
@@ -945,6 +957,427 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         status: 'success',
       },
     ];
+  }
+
+  // Page tools use a current Graph version and send the token in a header,
+  // so it never appears in URLs, logs or traces.
+  private pageGraph(
+    path: string,
+    accessToken: string,
+    query: Record<string, string> = {}
+  ) {
+    const url = new URL(`https://graph.facebook.com/v27.0/${path}`);
+    for (const [key, value] of Object.entries(query)) {
+      url.searchParams.set(key, value);
+    }
+    return {
+      url: url.toString(),
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    };
+  }
+
+  private async pageRead(
+    path: string,
+    accessToken: string,
+    query: Record<string, string>,
+    identifier: string
+  ) {
+    const { url, headers } = this.pageGraph(path, accessToken, query);
+    return (await this.fetch(url, { headers }, identifier)).json();
+  }
+
+  private async pageWrite(
+    path: string,
+    accessToken: string,
+    body: Record<string, unknown>,
+    identifier: string
+  ) {
+    const { url, headers } = this.pageGraph(path, accessToken);
+    return (
+      await this.fetch(
+        url,
+        { method: 'POST', headers, body: JSON.stringify(body) },
+        identifier
+      )
+    ).json();
+  }
+
+  private publicImageUrl(value: string | undefined) {
+    if (!value || !/^https:\/\/\S+$/.test(value)) {
+      throw new Error('Pass imageUrl as a public https link to the image');
+    }
+    return value;
+  }
+
+  private async pageSnapshot(id: string, accessToken: string) {
+    const page = await this.pageRead(
+      id,
+      accessToken,
+      {
+        fields:
+          'id,name,link,followers_count,cover{id,source,offset_y},picture.type(large){url}',
+      },
+      'page details'
+    );
+    return {
+      id: page.id,
+      name: page.name,
+      link: page.link,
+      followers: page.followers_count,
+      cover: page.cover
+        ? {
+            id: page.cover.id,
+            url: page.cover.source,
+            offsetY: page.cover.offset_y,
+          }
+        : null,
+      picture: page.picture?.data?.url || null,
+    };
+  }
+
+  @Tool({
+    description:
+      'Read the Page name, link, follower count, current cover and profile picture',
+    dataSchema: [],
+  })
+  async pageDetails(accessToken: string, _data: unknown, id: string) {
+    return this.pageSnapshot(id, accessToken);
+  }
+
+  @Tool({
+    description:
+      'Replace the Page cover photo with an image from a public link, without a feed story or notification. Changes the live Page.',
+    dataSchema: [
+      {
+        key: 'imageUrl',
+        type: 'string',
+        description:
+          'Public https link to the new cover image (at least 851x315)',
+      },
+      {
+        key: 'offsetY',
+        type: 'string',
+        description:
+          'Optional vertical crop position from 0 (top) to 100 (bottom), default 50',
+      },
+    ],
+  })
+  async setCoverPhoto(
+    accessToken: string,
+    data: { imageUrl?: string; offsetY?: string },
+    id: string
+  ) {
+    const imageUrl = this.publicImageUrl(data.imageUrl);
+    const offsetY = data.offsetY ? Number(data.offsetY) : 50;
+    if (!Number.isInteger(offsetY) || offsetY < 0 || offsetY > 100) {
+      throw new Error('offsetY must be a whole number from 0 to 100');
+    }
+
+    const photo = await this.pageWrite(
+      `${id}/photos`,
+      accessToken,
+      { url: imageUrl, published: false },
+      'upload cover photo'
+    );
+    await this.pageWrite(
+      id,
+      accessToken,
+      {
+        cover: photo.id,
+        offset_y: offsetY,
+        no_feed_story: true,
+        no_notification: true,
+      },
+      'set cover photo'
+    );
+
+    // Meta can store the applied cover as a copy with a new photo id,
+    // so report what the Page shows now instead of the uploaded id.
+    const page = await this.pageSnapshot(id, accessToken);
+    return { uploadedPhotoId: photo.id, cover: page.cover };
+  }
+
+  @Tool({
+    description:
+      'Replace the Page profile picture with an image from a public link, without a feed story. Changes the live Page.',
+    dataSchema: [
+      {
+        key: 'imageUrl',
+        type: 'string',
+        description: 'Public https link to a square image (at least 320x320)',
+      },
+    ],
+  })
+  async setProfilePicture(
+    accessToken: string,
+    data: { imageUrl?: string },
+    id: string
+  ) {
+    const imageUrl = this.publicImageUrl(data.imageUrl);
+    await this.pageWrite(
+      `${id}/picture`,
+      accessToken,
+      { picture: imageUrl, suppress_stories: true },
+      'set profile picture'
+    );
+
+    const page = await this.pageSnapshot(id, accessToken);
+    return { picture: page.picture };
+  }
+
+  @Tool({
+    description:
+      'List the latest Messenger conversations of the Page, newest first',
+    dataSchema: [
+      {
+        key: 'after',
+        type: 'string',
+        description:
+          'Optional nextCursor from a previous call, for the next page',
+      },
+    ],
+  })
+  async messengerInbox(
+    accessToken: string,
+    data: { after?: string },
+    id: string
+  ) {
+    const inbox = await this.pageRead(
+      `${id}/conversations`,
+      accessToken,
+      {
+        platform: 'messenger',
+        limit: '20',
+        fields: 'id,updated_time,unread_count,snippet,participants',
+        ...(data.after ? { after: data.after } : {}),
+      },
+      'messenger inbox'
+    );
+
+    return {
+      conversations: (inbox.data || []).map((conversation: any) => ({
+        id: conversation.id,
+        updatedAt: conversation.updated_time,
+        unread: conversation.unread_count,
+        snippet: conversation.snippet,
+        with: (conversation.participants?.data || [])
+          .filter((p: any) => String(p.id) !== String(id))
+          .map((p: any) => p.name),
+      })),
+      nextCursor: inbox.paging?.next ? inbox.paging?.cursors?.after : undefined,
+    };
+  }
+
+  private async readMessengerConversation(
+    accessToken: string,
+    conversationId: string | undefined,
+    id: string
+  ) {
+    if (!conversationId || !/^[\w-]{1,160}$/.test(conversationId)) {
+      throw new Error('Pass conversationId from messengerInbox');
+    }
+
+    const conversation = await this.pageRead(
+      conversationId,
+      accessToken,
+      {
+        fields:
+          'participants,updated_time,is_owner,messages.limit(25){id,from,created_time,message}',
+      },
+      'messenger conversation'
+    );
+
+    const others = (conversation.participants?.data || []).filter(
+      (p: any) => String(p.id) !== String(id)
+    );
+    if (others.length !== 1) {
+      throw new Error('Only one-person conversations are supported');
+    }
+    const [person] = others;
+
+    const messages = (conversation.messages?.data || [])
+      .map((message: any) => ({
+        id: message.id,
+        from:
+          String(message.from?.id) === String(id)
+            ? 'page'
+            : String(message.from?.id) === String(person.id)
+            ? 'person'
+            : 'unknown',
+        createdAt: message.created_time,
+        text: message.message,
+      }))
+      .sort(
+        (a: any, b: any) => Date.parse(b.createdAt) - Date.parse(a.createdAt)
+      );
+
+    return {
+      person,
+      messages,
+      updatedAt: conversation.updated_time as string | undefined,
+      isOwner: conversation.is_owner as boolean | undefined,
+    };
+  }
+
+  // The reply target must be the newest message, sent by the person, at a
+  // known time inside Meta's 24-hour window, with no other message at that time.
+  private approvedIncoming(
+    {
+      messages,
+      updatedAt,
+      isOwner,
+    }: {
+      messages: { id: string; from: string; createdAt: string }[];
+      updatedAt?: string;
+      isOwner?: boolean;
+    },
+    replyToMessageId: string | undefined
+  ) {
+    if (isOwner === false) {
+      throw new Error('Meta routes this conversation to another app');
+    }
+    const [latest] = messages;
+    if (!latest || latest.from !== 'person' || latest.id !== replyToMessageId) {
+      throw new Error(
+        'The latest message is no longer the one you approved. Read the conversation again.'
+      );
+    }
+    const time = Date.parse(latest.createdAt);
+    const age = Date.now() - time;
+    if (!Number.isFinite(time) || age < 0 || age >= 24 * 3600 * 1000) {
+      throw new Error(
+        'The message is outside the 24-hour reply window, or its time is unknown'
+      );
+    }
+    if (
+      messages.some(
+        (message) =>
+          message.id !== latest.id && !(Date.parse(message.createdAt) < time)
+      ) ||
+      (updatedAt !== undefined && !(Date.parse(updatedAt) <= time))
+    ) {
+      throw new Error(
+        'Meta did not confirm which message is the latest. Read the conversation again.'
+      );
+    }
+    return latest;
+  }
+
+  @Tool({
+    description:
+      'Read the latest 25 messages of one Messenger conversation, newest first',
+    dataSchema: [
+      {
+        key: 'conversationId',
+        type: 'string',
+        description: 'Conversation id from messengerInbox',
+      },
+    ],
+  })
+  async messengerConversation(
+    accessToken: string,
+    data: { conversationId?: string },
+    id: string
+  ) {
+    const { person, messages } = await this.readMessengerConversation(
+      accessToken,
+      data.conversationId,
+      id
+    );
+    return { conversationId: data.conversationId, with: person.name, messages };
+  }
+
+  @Tool({
+    description:
+      'Send an approved text reply in a Messenger conversation. Sends only when the given message is still the latest incoming message and less than 24 hours old, and at most once per incoming message. Sends a real message.',
+    dataSchema: [
+      {
+        key: 'conversationId',
+        type: 'string',
+        description: 'Conversation id from messengerInbox',
+      },
+      {
+        key: 'replyToMessageId',
+        type: 'string',
+        description:
+          'Id of the latest incoming message, from messengerConversation',
+      },
+      {
+        key: 'text',
+        type: 'string',
+        description: 'The approved reply text',
+      },
+    ],
+  })
+  async messengerReply(
+    accessToken: string,
+    data: { conversationId?: string; replyToMessageId?: string; text?: string },
+    id: string
+  ) {
+    if (!data.text?.trim()) {
+      throw new Error('The reply text is empty');
+    }
+
+    const { person, messages, updatedAt, isOwner } =
+      await this.readMessengerConversation(
+        accessToken,
+        data.conversationId,
+        id
+      );
+
+    const approved = this.approvedIncoming(
+      { messages, updatedAt, isOwner },
+      data.replyToMessageId
+    );
+
+    // One reply per incoming message, also across parallel calls and pods.
+    const claim = `facebook:messenger-reply:${id}:${approved.id}`;
+    if (!(await ioRedis.set(claim, 'sent', 'EX', 7 * 24 * 3600, 'NX'))) {
+      throw new Error('A reply to this message was already sent or attempted');
+    }
+
+    // A new message may have arrived while claiming; check the thread again.
+    // The claim is never released, so a message gets at most one reply attempt.
+    const again = await this.readMessengerConversation(
+      accessToken,
+      data.conversationId,
+      id
+    );
+    this.approvedIncoming(again, data.replyToMessageId);
+
+    // Sent once without the shared retry loop: a retried POST could deliver twice.
+    const unconfirmed =
+      'Meta did not confirm the reply. Check the conversation in Meta Business Suite; this message cannot be replied to again from here.';
+    const { url, headers } = this.pageGraph(`${id}/messages`, accessToken);
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          recipient: { id: person.id },
+          messaging_type: 'RESPONSE',
+          message: { text: data.text },
+          reply_to: { mid: approved.id },
+        }),
+      });
+    } catch {
+      throw new Error(unconfirmed);
+    }
+    const sent = await response.json().catch(() => ({}));
+    if (!response.ok || !sent.message_id) {
+      const code = Number.isInteger(sent.error?.code)
+        ? ` (code ${sent.error.code})`
+        : '';
+      throw new Error(
+        `Meta did not confirm the reply: HTTP ${response.status}${code}. Check the conversation in Meta Business Suite; this message cannot be replied to again from here.`
+      );
+    }
+
+    return { conversationId: data.conversationId, messageId: sent.message_id };
   }
 
   async analytics(
