@@ -21,7 +21,6 @@ Fetch assets by URL; a Flow worktree has no local brand checkout.
 Write for Icelandic field-service operators and SMB dispatch.
 Not tourists. Not parents.
 Posts for the Icelandic audience are written in natural, correctly edited Icelandic, using real field-service vocabulary - never software marketing translated into Icelandic.
-This is law, not preference: Icelandic Marketing Act no. 44/2026 art. 14 requires advertisements in Icelandic unless directed only at foreign consumers (see PLAN-0001 and `docs/agents/fleet/2026-08-31-fb-social-research/research-iceland-brands.md`).
 
 ### Step 2: Voice
 
@@ -32,15 +31,21 @@ Restrained situational humor is allowed only when it grows from a real task and 
 
 ### Step 3: Visuals
 
-Use only official assets:
+Use the current guide at `available/public/brand/README.md` and its matching files.
+Use `sporbok-mark.svg` for the sun and lines, or `sporbok-lockup.svg` on light and `sporbok-lockup-dark.svg` on dark.
+The 2026-12-02 kit supersedes the old horizontal raster.
+Keep that defective raster retired.
+Never substitute Reiknís artwork.
 
-- `sporbok-icon.png`
-- `sporbok-lockup-stacked.png` (light surfaces only)
-- `sporbok-wordmark.png` (light surfaces only)
+Show one job, its evidence and what the next person needs.
+Check the [current demo](https://sporbok.is/) and applicable plan.
+If unclear, ask what is saved on the device, what has synced and what the office can see.
+Do not infer server receipt, automatic invoicing or sending from a draft.
+Discuss location only for assigned work during an active shift.
+Use labeled demo records without identifiable staff, sites or customers.
 
-There is no horizontal lockup.
-The horizontal raster was removed 2026-08-10 for a defective underline; never recreate or reuse it.
-When a horizontal treatment is needed, compose `sporbok-icon.png` with live `Sporbók` text in the brand font.
+> Hvaða mynd eða verklýsingu vantar þann sem tekur við verkinu?
+> Sýndu smáatriðið sem svarar því.
 
 Facebook color backgrounds (locked; any other preset fails the checker):
 

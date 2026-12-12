@@ -1,0 +1,9 @@
+[Unit]
+Description=Prepare private social reviews for Yarnkin, Sporbók and Reiknís
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/postiz/social-post
+Environment="PATH=%h/.local/share/mise/shims:%h/.bun/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/usr/bin/env node skills/social-compose/scripts/prepare.cjs
+UMask=0077
+TimeoutStartSec=60min

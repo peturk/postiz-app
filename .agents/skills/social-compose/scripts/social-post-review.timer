@@ -1,0 +1,7 @@
+[Unit]
+Description=Prepare private social reviews twice a week
+[Timer]
+OnCalendar=Mon,Thu *-*-* 09:00:00 Atlantic/Reykjavik
+Persistent=true
+[Install]
+WantedBy=timers.target

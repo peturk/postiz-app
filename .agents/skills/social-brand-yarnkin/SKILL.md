@@ -18,7 +18,6 @@ Asset paths below are relative to the yarnkin repo root; a Flow worktree of this
 Write for parents of young children.
 Do not write as if the child is the Facebook account holder.
 Posts for the Icelandic audience are written in natural, correctly edited Icelandic - hook, body, image text, everything.
-This is law, not preference: Icelandic Marketing Act no. 44/2026 art. 14 requires advertisements in Icelandic unless directed only at foreign consumers (see PLAN-0001 and `docs/agents/fleet/2026-08-31-fb-social-research/research-iceland-brands.md`).
 English-market posts come later as separate posts, never as routine bilingual duplication.
 
 ### Step 2: Voice
@@ -27,13 +26,27 @@ Warm, bedtime, storybook, Reykjavik.
 Quiet. Not a hard sell.
 Speak parent to parent, like a capable local adult, not a toy commercial or a translated slogan.
 
+### Choose the detail
+
+Check the [public shelf](https://yarnkin.com/) and open the specific book in the intended language.
+Use the title, a visible object and one question a parent might wonder about.
+If a book or recording is missing, ask which approved story to use.
+Hold claims about counts, narration, translations, prices or app availability until verified.
+Keep previews clearly separate from features available today.
+Never solicit names, pictures, recordings or anecdotes identifying children.
+
+> Veldu eitt smáatriði sem barnið gæti tekið eftir á síðunni.
+> Hvernig myndi foreldri tala um það við annað foreldri?
+
 ### Step 3: Visuals
 
 Use only official assets:
 
+- current guide and lockup: `web/src/web/assets/brand/kit/README.md` and `yarnkin-lockup.svg` in that folder
 - wordmark: `web/src/web/assets/brand/yarnkin-wordmark.png`
 - the cast: four mascots drawn as flat shape data in `web/src/web/components/creatures/mascot-art.ts` - Refur (fox), Bangsi (bear), Ugla (owl), Kanína (rabbit)
-- story art: the existing catalog under `web/public/character-assets` (yarnkin skill `brand-art-direction`: character and story art is never generated)
+- story art: the approved public reader in the selected language.
+  Never generate character or story art.
 
 The yarnball is retired; never use it or any Icelandic word for it as a character.
 

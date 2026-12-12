@@ -8,6 +8,14 @@ description: Post shape with one open question. Use when the Ticket type is favo
 Shape only.
 Brand, move, and channel rules live in other Skills.
 
+## Choose the angle
+
+Ask about an ordinary habit only when the answer helps the next story.
+For parents, keep the question on the book.
+For work, ask about the handoff without asking about an identifiable job.
+
+> Hvaða smáatriði á myndinni viljið þið alltaf skoða aftur?
+
 ## Instructions
 
 ### Step 1: Slots

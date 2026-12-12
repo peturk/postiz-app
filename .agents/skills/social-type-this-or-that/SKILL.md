@@ -8,6 +8,14 @@ description: Post shape with two options. Use when the Ticket type is this-or-th
 Shape only.
 Brand, move, and channel rules live in other Skills.
 
+## Choose the angle
+
+Choose two equally respectable options for one occasion.
+Avoid testing skill, parenting or financial competence.
+When a choice implies availability, verify both options.
+
+> Á að lesa söguna með djúpri rödd eða í hvísli?
+
 ## Instructions
 
 ### Step 1: Slots

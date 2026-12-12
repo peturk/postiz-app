@@ -10,6 +10,14 @@ Brand voice and channel limits live in other Skills.
 
 Battle-test origin, 2026-08-31: a question-only week is empty question-asking - a follower who does not feel like commenting gets nothing, and net follows die (peer critique in `docs/agents/fleet/2026-08-31-compose-battle-test/`).
 
+## Choose the angle
+
+Find the detail that makes the moment useful even when the reader never clicks.
+If a benefit depends on an unverified feature, give a standalone tip or hold the claim.
+Label staged work and do not turn a tip into customer evidence.
+
+> Hvað getur lesandinn tekið með sér úr þessum tveimur setningum?
+
 ## Instructions
 
 ### Step 1: Give, do not ask

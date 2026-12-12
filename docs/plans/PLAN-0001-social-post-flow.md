@@ -740,3 +740,89 @@ Expected compose (revised 2026-08-31: Icelandic per Marketing Act 44/2026 art. 1
 - `type: draft`
 
 Stop there until a human hits the waitpoint.
+
+## Private editorial intake, 2026-12-12
+
+PK selected up to one idea per brand twice a week for Facebook, Instagram and YouTube Shorts.
+The private intake below does not change the production editor graph or authorize delivery.
+
+```text
+origin/HEAD + past briefs + Postiz reads
+              |
+     social-compose / prepare.cjs
+              |
+     dated review + latest.md
+              |
+      approved demo captures -> social-type-clip -> 4:5 + 9:16
+              |
+      private review stops here
+              |
+ future social-post Run -> Postiz draft -> approval -> schedule -> outcomes
+```
+
+### Operate the intake
+
+The local systemd user timer runs Monday and Thursday at 09:00 Atlantic/Reykjavik.
+It catches a missed run when the user manager resumes.
+It needs the existing Codex and pk credentials, mise shims and the three product checkouts.
+It reads local origin/HEAD refs without fetching or writing to those checkouts.
+Yarnkin uses master and both available and accounting use main.
+Each run considers up to 60 first-parent subjects per brand over eight days, plus six previous reviews.
+Commit subjects are ideas only.
+Check public availability independently.
+Postiz calendar reads span the previous 30 and next 14 days.
+The runner samples up to six published posts for seven-day outcomes and treats unavailable data as unknown.
+
+The writer runs in a read-only shell with configured MCP servers excluded for that process.
+The wrapper runs each brand in a separate Codex process with its own history, brand guidance, prior reviews and output.
+It saves private Markdown under ~/.local/share/postiz/social-post/<brand>/ and updates that brand’s latest.md after validation.
+A failure for one brand leaves the others running.
+The directories share a workstation owner and do not provide Postiz tenant isolation.
+
+Postiz reads stay off until each brand has its own verified organization and approved account IDs.
+Use a private approved-channels.json in the social-post root mapping each lowercase brand key to its exact array of Postiz integration IDs.
+Set each credential through git/env in the postiz scope as POSTIZ_API_KEY_YARNKIN, POSTIZ_API_KEY_SPORBOK or POSTIZ_API_KEY_REIKNIS.
+Never copy the shared key into these slots.
+Before reading posts, compare the entire returned integration list with the operator-approved scope.
+A missing, disabled, unexpected or cross-listed integration stops the read.
+A repeated daily run leaves the existing review alone.
+For manual intake invoke the installed prepare.cjs with --note and a brand key plus a quoted sentence.
+Manual notes have separate filenames.
+
+The installed skills are a snapshot.
+Refresh from a reviewed checkout after landing changes.
+Inspect local claims first and preserve original ownership of the timer files.
+
+```sh
+root="$HOME/.local/share/postiz/social-post"
+mkdir -p "$root/skills" "$HOME/.config/systemd/user"
+cp -R .agents/skills/social-* "$root/skills/"
+cp .agents/skills/social-compose/scripts/social-post-review.* "$HOME/.config/systemd/user/"
+systemctl --user daemon-reload
+systemctl --user enable --now social-post-review.timer
+systemctl --user list-timers social-post-review.timer
+systemctl --user show social-post-review.service -p Result -p ExecMainStatus
+```
+
+Pause with `systemctl --user disable --now social-post-review.timer`.
+An existing review stays private.
+Do not run the local timer and a future OutOfCow planner for the same intake simultaneously.
+
+### Evidence and limits
+
+- The 2026-12-12 API inventory returned two Facebook integrations in the same scope.
+  Only Sporbók returned Page details.
+  Keep shared credentials out of unattended writes.
+  Verify account identity, connection health and authorization before creating drafts.
+- The current [Yarnkin catalog](https://yarnkin.com/), [Sporbók demo](https://sporbok.is/) and [Reiknís demo](https://reiknis.is/) were inspected on 2026-12-12.
+  Recheck the exact book, feature, plan and access at release.
+  Reiknís demonstrated manual bank-file import, not live bank sync.
+- Keep the original registered Flow, the frozen color checker and the archived film rigs.
+  The checker covers the original color contract.
+  The clip renderer follows the Playwright and ffmpeg precedent in docs/agents/fleet/2026-09-25-yarnkin-films/render-scene.cjs.
+  It uses reviewed local captures and original marks.
+- Open work includes a verified brand credential boundary, connection grants, read-back of new media drafts, an approval operation and review of the real public result.
+  Never use the historical JSON as a production install script.
+- Workstation backlog for git/env owners, 2026-12-12.
+  An inherited Directus MCP subprocess can expose a dev bearer in process arguments during service inspection.
+  Move the header out of argv, assess rotation and use property-only service checks.

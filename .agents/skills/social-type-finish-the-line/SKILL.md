@@ -8,6 +8,14 @@ description: Post shape with an incomplete sentence people complete in the comme
 Shape only.
 Brand, move, and channel rules live in other Skills.
 
+## Choose the angle
+
+Try three different completions before selecting the stem.
+If any likely answer exposes a name, location, account or confidential detail, change the stem.
+For a technical topic with a single correct answer use a proof moment.
+
+> Áður en ég geng frá verkfærunum ...
+
 ## Instructions
 
 ### Step 1: Slots

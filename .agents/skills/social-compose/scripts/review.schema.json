@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reviews"],
+  "properties": {
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string",
+            "enum": ["yarnkin", "sporbok", "reiknis"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "hold"]
+          },
+          "source": {
+            "type": "string"
+          },
+          "check": {
+            "type": "string"
+          },
+          "facebook": {
+            "type": "string"
+          },
+          "instagram": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "visual": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "status",
+          "source",
+          "check",
+          "facebook",
+          "instagram",
+          "title",
+          "description",
+          "visual"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

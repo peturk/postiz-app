@@ -11,6 +11,15 @@ Brand voice and channel limits live in other Skills.
 Prior art: Claude Hopkins, *Scientific Advertising* (Founders episode, YouTube `9YrcSWczGdg`).
 "The best ads ask no one to buy. They are based entirely on service. They offer wanted information."
 
+## Choose the angle
+
+Check the actual reply window before asking readers a question.
+If nobody can respond, choose a proof moment.
+If a reply mentions an identifiable child, employee, customer or account, protect the detail and escalate privately to the owner.
+Never request sensitive material or auto-send a response.
+
+> Hvaða spurningu gæti lesandinn svarað án þess að nefna nöfn eða staði?
+
 ## Instructions
 
 ### Step 1: Ask

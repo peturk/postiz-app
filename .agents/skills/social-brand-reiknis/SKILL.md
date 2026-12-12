@@ -1,0 +1,54 @@
+---
+name: social-brand-reiknis
+description: Write or review Icelandic Reiknís social copy, product demos and visual briefs for business owners and bookkeepers. Use for the reiknis brand in social-compose.
+---
+
+# Reiknís
+
+Use `Reiknís` in public copy and `reiknis` as the ticket key.
+Write to one person handling one document.
+For an owner, start with what they need to check on a receipt or invoice.
+For a bookkeeper, start with the source document and the exact state of the entry.
+
+## Find the evidence
+
+Use the accounting repo's `messages/is.json` for exact Icelandic labels and `DESIGN.md` for visual meaning.
+Check the [public site](https://reiknis.is/) or an approved release capture before claiming availability.
+A merged change is a lead.
+A staged demo supports a description of the demo alone.
+
+If the source leaves a consequential gap, ask the one question that changes the wording.
+
+- **Release** - Which customers can use this action today, and where can they see it?
+- **Automation** - Which step does the person confirm, and what status appears afterward?
+- **Access** - Does the current destination accept an application, book a demo or open an account?
+
+Hold the unsupported claim while preparing the rest.
+Keep manual import, bank connection and automatic sync distinct.
+Keep a suggestion, a posted entry, a sent invoice and a confirmed payment distinct.
+Never infer a zero balance from missing data.
+Avoid personalized advice, filing promises, compliance guarantees and invented savings.
+
+## Write and direct
+
+> Sýndu eitt fylgiskjal.
+> Hvað þarf bókarinn að yfirfara?
+> Nefndu reitinn sem breytist og lestu stöðuna eins og hún birtist á skjánum.
+
+Use an ordinary Icelandic verb and the noun on screen.
+For the sample in `src/web/routes/landing/components/stages/demo-sample.ts`, an example is
+
+> Í sýnidæmi Reiknís fjölgar vinnustundum úr 40 í 60.
+> Samtalan á reikningnum breytist um leið.
+
+Use fictional data throughout and label the scene `Sýnigögn`.
+Keep the example company, amounts, currency, time period and status legible when relevant.
+Reject footage with real identifiers, document previews, customer details, account numbers or browser notifications.
+Never request documents or identifiers in replies.
+
+Use the original `public/brand/lockup-light.svg` or `lockup-dark.svg` on its intended surface.
+Follow the Lyng web palette of aubergine and plum on warm paper.
+Preserve native app colors in mobile captures.
+Show status in words as well as color.
+Use plain text or owned media on Facebook until Reiknís has an approved color preset.
+Return copy, the evidence for each claim and any unresolved release or data concern for private review.

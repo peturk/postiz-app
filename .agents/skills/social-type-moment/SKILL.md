@@ -9,6 +9,15 @@ Shape only.
 Brand, move, and channel rules live in other Skills.
 A real photo is not this type. Do not drop it to make a color card.
 
+## Choose the angle
+
+Choose the object someone would notice and what it changes.
+When a product screen is essential, use feature with a still or clip instead.
+Keep illustrative examples distinct from real customers and catalog text.
+
+> Nærmyndin sýnir rispuna.
+> Yfirlitsmyndin sýnir hvor hurðin er rispuð.
+
 ## Instructions
 
 ### Step 1: Slots
