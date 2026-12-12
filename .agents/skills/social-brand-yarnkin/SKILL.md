@@ -89,3 +89,10 @@ Solution: rewrite to a parent at bedtime
 Issue: copy is grammatical Icelandic but sounds translated
 Cause: composing in English and converting
 Solution: compose in Icelandic from the start; if it still sounds translated, return NEEDS_WORK
+
+## Frame the character
+
+Use the full official pose when a badge or circular mask would cut off the character.
+For Bangsi leave space above both ears even at the widest head tilt.
+Check paws, book and feet against the final crop and keep the title clear of the silhouette.
+Let the expression follow the reading cue and hold the last pose.

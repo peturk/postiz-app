@@ -36,6 +36,16 @@
           },
           "visual": {
             "type": "string"
+          },
+          "framing": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "soundPlan": {
+            "type": "string",
+            "enum": ["silent", "audio", ""]
           }
         },
         "required": [
@@ -47,7 +57,10 @@
           "instagram",
           "title",
           "description",
-          "visual"
+          "visual",
+          "framing",
+          "alt",
+          "soundPlan"
         ],
         "additionalProperties": false
       }

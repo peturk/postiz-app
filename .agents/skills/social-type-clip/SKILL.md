@@ -44,3 +44,10 @@ Check archived claims, source paths and current art before reuse.
 For Reiknís stay with a labeled demo and the Lyng kit.
 Confirm rights, cost and voice before generating or licensing anything.
 Check spoken Icelandic by ear and inspect the audio mix and every cut before review.
+
+## Inspect the export
+
+Use the [finished media review](../social-compose/SKILL.md#review-finished-media) before handoff.
+Keep different text or numeric values on separate frames.
+Use a clean cut or let the old words clear completely before the new ones appear.
+The standard renderer requires ffprobe alongside ffmpeg.

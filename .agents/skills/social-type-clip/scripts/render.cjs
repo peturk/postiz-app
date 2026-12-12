@@ -3,6 +3,7 @@
 const { readFileSync, mkdirSync } = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { resolve, dirname, join } = require('node:path');
+const { inspect } = require('../../social-compose/scripts/media.cjs');
 const { homedir } = require('node:os');
 
 const root = process.env.SOCIAL_REPOS || join(homedir(), 'git');
@@ -144,16 +145,9 @@ async function render(input, out) {
       }
       await page.close();
       const seconds = 12 / files.length;
-      const filters = files
-        .slice(1)
-        .map(
-          (_, i) =>
-            `[${i ? 'mix' + i : '0:v'}][${
-              i + 1
-            }:v]xfade=transition=fade:duration=0.4:offset=${
-              (i + 1) * seconds - 0.2
-            }[mix${i + 1}]`
-        );
+      // Crossfading screenshots superimposes unrelated words and values.
+      const inputs = files.map((_, i) => `[${i}:v]`).join('');
+      const video = join(out, brand + '-' + cut + '.mp4');
       execFileSync(
         'ffmpeg',
         [
@@ -167,16 +161,16 @@ async function render(input, out) {
             '-framerate',
             '30',
             '-t',
-            String(seconds + 0.4),
+            String(seconds),
             '-i',
             f,
           ]),
           '-filter_complex_threads',
           '2',
           '-filter_complex',
-          filters.join(';'),
+          `${inputs}concat=n=${files.length}:v=1:a=0[movie]`,
           '-map',
-          '[mix' + (files.length - 1) + ']',
+          '[movie]',
           '-t',
           '12',
           '-threads',
@@ -189,10 +183,11 @@ async function render(input, out) {
           'yuv420p',
           '-movflags',
           '+faststart',
-          join(out, brand + '-' + cut + '.mp4'),
+          video,
         ],
         { stdio: 'inherit' }
       );
+      inspect(video, height, 'silent');
     }
   } finally {
     await browser.close();

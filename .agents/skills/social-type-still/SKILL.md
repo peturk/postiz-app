@@ -20,3 +20,7 @@ Deliver the frame, a two to eight word line, an independent caption and a factua
 If alternate text will be dropped, carry the essential meaning in the caption too.
 Reject invented UI, synthetic testimonials and a cropped status.
 A profile or cover change is a separate live action.
+
+## Inspect the export
+
+Use the [finished media review](../social-compose/SKILL.md#review-finished-media) before handoff.

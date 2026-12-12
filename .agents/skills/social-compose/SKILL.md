@@ -88,6 +88,46 @@ That checker covers the historical two-brand color contract only.
 For other shapes keep the private brief until the route and provider schema are verified.
 Never invent an integration, upload reference or fallback account.
 
+## Review finished media
+
+A brief records a framing plan, factual alt text and a sound plan.
+It does not pass visual inspection.
+For a feed image and standard 12-second clip, use the private package with `feed.png`, `vertical.mp4` and `posts.txt`.
+From this skill directory, start a fresh inspection outside the public ZIP.
+
+```sh
+node scripts/media.cjs init "$pack" "$brand" "$sound" > "$record"
+```
+
+When using the clip renderer, select the most informative `<brand>-feed-N.png` for `feed.png` and copy `<brand>-vertical.mp4` to `vertical.mp4`.
+Use the lowercase brand key and either `silent` or `audio`.
+The script checks decoded dimensions, frames, format and track presence with ffprobe.
+It starts on hold and binds the review to the exact files.
+Inspect the exported files, record specific observations in the five fields and leave any failed or uninspected package on hold.
+
+- **framing** · Check the main subject, edges, marks and props at rest and during movement.
+  Test the actual 4:5 feed, vertical cut and cover with platform controls visible.
+- **legibility** · Check 320 and 390 px views, line breaks, contrast, Icelandic accents and the complete numbers and units.
+  Give a reader enough time to read the final instruction once.
+- **motion** · Watch the full clip muted and step through each transition.
+  Reject colliding titles, moving text over details and a last frame that hides the result.
+- **evidence** · Compare the actual picture, caption, alt text and timed copy to the verified source.
+  Confirm official art, consent, fictional example labels and no private data.
+- **sound** · For a silent edit confirm the absence of an audio track and that the story works on mute.
+  For an authorized soundtrack listen through, confirm rights, pronunciation, captions, mix and sync.
+
+Set `decision` to `pass` only after all five checks succeed.
+Require this verification before handing off the finished package and again on the exact files selected for delivery.
+
+```sh
+node scripts/media.cjs verify "$pack" "$brand" "$sound" "$record"
+```
+
+On failure stop and correct the identified problem.
+Reinspect changed media or copy and obtain approval for the revised version.
+For still-only posts and longer films apply the relevant visual checks directly without forcing the standard clip format.
+Media inspection does not authorize publishing.
+
 ## Handoff
 
 Use the social-post Flow and PLAN-0001 for delivery.

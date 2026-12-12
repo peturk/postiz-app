@@ -52,3 +52,10 @@ Preserve native app colors in mobile captures.
 Show status in words as well as color.
 Use plain text or owned media on Facebook until Reiknís has an approved color preset.
 Return copy, the evidence for each claim and any unresolved release or data concern for private review.
+
+## Make the comparison readable
+
+Label the source and draft separately and align values and units.
+Emphasize the exact changed digit or comma without covering its shape.
+Keep both values visible while showing the verified difference and one human check.
+For 2,5 versus 25 hours, the difference is 22,5 hours.

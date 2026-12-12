@@ -85,3 +85,10 @@ Solution: drop landmarks. Keep weather, vans, sites, tools.
 Issue: copy is grammatical Icelandic but sounds like translated SaaS marketing
 Cause: composing in English and converting
 Solution: compose in Icelandic from the work itself; if it still sounds translated, return NEEDS_WORK
+
+## Show the handoff
+
+When the job depends on location, pair the close detail with a wider view of the same place.
+Check that the mark, side and landmarks agree at both scales.
+For two similar doors, reveal the correct one with a ring outside the scratch.
+Keep the evidence visible while the next action is on screen.
