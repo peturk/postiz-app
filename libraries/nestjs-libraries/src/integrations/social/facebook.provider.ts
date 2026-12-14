@@ -1048,6 +1048,101 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
   }
 
   @Tool({
+    description: 'Read the connected Facebook Page ID, name and current bio',
+    dataSchema: [],
+  })
+  async pageBio(accessToken: string, _data: unknown, id: string) {
+    // Check the identity represented by the Page token, even in a workspace
+    // where the operator manages several different Pages.
+    const page = await this.pageRead(
+      'me',
+      accessToken,
+      { fields: 'id,name,about' },
+      'read Page bio'
+    );
+    if (
+      page.id !== id ||
+      !page.name ||
+      (page.about != null && typeof page.about !== 'string')
+    ) {
+      throw new Error('Facebook did not confirm the connected Page and bio');
+    }
+    return { id, name: page.name, bio: page.about ?? '' };
+  }
+
+  @Tool({
+    description:
+      'Replace the live Facebook Page bio with approved text. Read pageBio first. Does not publish a post.',
+    dataSchema: [
+      {
+        key: 'pageId',
+        type: 'string',
+        description: 'Facebook Page ID confirmed by the operator',
+      },
+      {
+        key: 'expectedBio',
+        type: 'string',
+        description:
+          'Exact bio from pageBio, including an empty string if unset',
+      },
+      {
+        key: 'bio',
+        type: 'string',
+        description: 'Approved replacement text, up to 255 characters',
+      },
+    ],
+  })
+  async setPageBio(
+    accessToken: string,
+    data: { pageId?: string; expectedBio?: string; bio?: string },
+    id: string
+  ) {
+    const { pageId, expectedBio, bio } = data;
+    if (pageId !== id || !/^\d+$/.test(id) || typeof expectedBio !== 'string') {
+      throw new Error('Confirm the Page ID and current bio with pageBio first');
+    }
+    if (
+      typeof bio !== 'string' ||
+      !bio.trim() ||
+      bio !== bio.trim() ||
+      Array.from(bio).length > 255
+    ) {
+      throw new Error(
+        'Pass 1 to 255 characters without surrounding whitespace'
+      );
+    }
+    const current = await this.pageBio(accessToken, {}, id);
+    if (current.bio === bio) return { ...current, changed: false };
+    if (current.bio !== expectedBio) {
+      throw new Error('The bio has changed. Read pageBio and review it again.');
+    }
+
+    // As for Messenger, never replay a POST after an ambiguous response.
+    const { url, headers } = this.pageGraph(id, accessToken);
+    const unconfirmed = 'Read pageBio to check the result before another edit.';
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ about: bio }),
+      signal: AbortSignal.timeout(15000),
+    }).catch(() => null);
+    const result = await response?.json().catch(() => null);
+    if (!response?.ok || !(result === true || result?.success === true)) {
+      const code = Number.isInteger(result?.error?.code)
+        ? ' (code ' + result.error.code + ')'
+        : '';
+      throw new Error(
+        'Facebook did not confirm the edit' + code + '. ' + unconfirmed
+      );
+    }
+    // A read failure after a write must not trigger a refresh-and-retry of
+    // the entire operation by IntegrationTriggerTool.
+    const updated = await this.pageBio(accessToken, {}, id).catch(() => null);
+    if (updated?.bio !== bio) throw new Error(unconfirmed);
+    return { ...updated, changed: true };
+  }
+
+  @Tool({
     description:
       'Replace the Page cover photo with an image from a public link, without a feed story or notification. Changes the live Page.',
     dataSchema: [

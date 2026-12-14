@@ -60,6 +60,8 @@ test('the Page actions are registered as provider tools', () => {
   ).map((t) => t.methodName);
   assert.deepEqual(tools, [
     'pageDetails',
+    'pageBio',
+    'setPageBio',
     'setCoverPhoto',
     'setProfilePicture',
     'messengerInbox',
@@ -70,6 +72,107 @@ test('the Page actions are registered as provider tools', () => {
     assert.ok(provider.scopes.includes(scope), scope);
   }
 });
+
+const draft = { pageId: page, expectedBio: '', bio: 'Bókhald sem stemmir.' };
+const currentPage = { id: page, name: 'Test' };
+
+test('a bio edit is bound to the Page token and writes only about once', async () => {
+  on('GET', 'me', () => [
+    200,
+    { ...currentPage, about: calls.length === 1 ? undefined : draft.bio },
+  ]);
+  on('POST', page, { success: true });
+  assert.deepEqual(await provider.setPageBio(token, draft, page), {
+    ...currentPage,
+    bio: draft.bio,
+    changed: true,
+  });
+  assert.deepEqual(
+    calls.map((c) => c.method),
+    ['GET', 'POST', 'GET']
+  );
+  assert.equal(calls[0].query.fields, 'id,name,about');
+  assert.deepEqual(calls[1].body, { about: draft.bio });
+  for (const call of calls) {
+    assert.equal(call.auth, 'Bearer ' + token);
+    assert.ok(!call.url.includes(token));
+  }
+});
+
+test('a true response is verified against the exact replacement text', async () => {
+  const expectedBio = 'Our earlier description';
+  on('GET', 'me', () => [
+    200,
+    { ...currentPage, about: calls.length === 1 ? expectedBio : draft.bio },
+  ]);
+  on('POST', page, true);
+  const input = { ...draft, expectedBio };
+  const result = await provider.setPageBio(token, input, page);
+  assert.equal(result.bio, draft.bio);
+  assert.equal(result.changed, true);
+  assert.equal(calls.filter((c) => c.method === 'POST').length, 1);
+});
+
+test('a failed read after a successful write never replays the POST', async () => {
+  on('GET', 'me', () =>
+    calls.length === 1 ? [200, currentPage] : [400, { error: { code: 190 } }]
+  );
+  on('POST', page, { success: true });
+  await assert.rejects(provider.setPageBio(token, draft, page), /Read pageBio/);
+  assert.equal(calls.filter((c) => c.method === 'POST').length, 1);
+  assert.equal(calls.at(-1).method, 'GET');
+});
+
+test('a different Page, missing comparison or invalid bio cannot start an edit', async () => {
+  for (const change of [
+    { pageId: person },
+    { expectedBio: undefined },
+    { bio: '' },
+    { bio: ' ' },
+    { bio: 'text ' },
+    { bio: 'á'.repeat(256) },
+  ]) {
+    await assert.rejects(
+      provider.setPageBio(token, { ...draft, ...change }, page)
+    );
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('a mismatched token, concurrent edit or identical bio never writes', async () => {
+  let state = { ...currentPage, id: person };
+  on('GET', 'me', () => [200, state]);
+  const edit = () => provider.setPageBio(token, draft, page);
+  await assert.rejects(edit(), /connected Page/);
+  state = { ...currentPage, about: 'Edited elsewhere' };
+  await assert.rejects(edit(), /has changed/);
+  state.about = draft.bio;
+  assert.equal((await edit()).changed, false);
+  assert.deepEqual(
+    calls.map((c) => c.method),
+    ['GET', 'GET', 'GET']
+  );
+});
+
+for (const [status, reply] of [
+  ['network', null],
+  [503, { error: { code: 2 } }],
+  [200, { success: false }],
+  [200, true],
+]) {
+  test(
+    'never replay an unverified bio edit ' + status + ' ' + String(reply),
+    async () => {
+      on('GET', 'me', currentPage);
+      on('POST', page, reply, status);
+      await assert.rejects(
+        provider.setPageBio(token, draft, page),
+        /Read pageBio/
+      );
+      assert.equal(calls.filter((c) => c.method === 'POST').length, 1);
+    }
+  );
+}
 
 test('the MCP trigger tool accepts the object results the Page tools return', () => {
   const schema = new IntegrationTriggerTool().run().outputSchema;
