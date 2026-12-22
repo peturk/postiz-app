@@ -41,7 +41,9 @@ For the sample in `src/web/routes/landing/components/stages/demo-sample.ts`, an 
 > Í sýnidæmi Reiknís fjölgar vinnustundum úr 40 í 60.
 > Samtalan á reikningnum breytist um leið.
 
-Use fictional data throughout and label the scene `Sýnigögn`.
+Use invented data throughout, and let it look like an ordinary working day: common Icelandic shop names, dates and amounts.
+Never add the label `Sýnigögn` or a name that says it, such as Sýnibirgir (PK's decision of 2026-12-22).
+Look up each invented company name in [Skatturinn's register](https://www.skatturinn.is/fyrirtaekjaskra/) first, and use it only when no company has it.
 Keep the example company, amounts, currency, time period and status legible when relevant.
 Reject footage with real identifiers, document previews, customer details, account numbers or browser notifications.
 Never request documents or identifiers in replies.
@@ -49,7 +51,7 @@ Never request documents or identifiers in replies.
 Use the original `public/brand/lockup-light.svg` or `lockup-dark.svg` on its intended surface.
 Follow the Lyng web palette of aubergine and plum on warm paper.
 The one owned illustration is the shoe box of the front page (`src/web/routes/landing/assets/` in the accounting repo, PK's choice of 2026-12-22): full of receipts for the mess, tidy for the order after it.
-Its receipts are made up, so keep the `Sýnigögn` label on it.
+Its receipts carry invented shop names that you can use again: Blek og blöð, Hólmabakarí, Norðanolía, Prentstofan Dropi, Kaffi Þoka and Verslunin Hvammur.
 The block mark is the logo and never an illustration.
 Preserve native app colors in mobile captures.
 Show status in words as well as color.

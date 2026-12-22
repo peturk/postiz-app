@@ -112,7 +112,7 @@ Inspect the exported files, record specific observations in the five fields and 
 - **motion** · Watch the full clip muted and step through each transition.
   Reject colliding titles, moving text over details and a last frame that hides the result.
 - **evidence** · Compare the actual picture, caption, alt text and timed copy to the verified source.
-  Confirm official art, consent, fictional example labels and no private data.
+  Confirm official art, consent, invented names that no real company has, and no private data.
 - **sound** · For a silent edit confirm the absence of an audio track and that the story works on mute.
   For an authorized soundtrack listen through, confirm rights, pronunciation, captions, mix and sync.
 

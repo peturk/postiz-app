@@ -90,7 +90,7 @@ async function render(input, out) {
         main{width:884px;margin:0 auto;padding-top:${vertical ? 242 : 70}px}
         header,footer{display:flex;align-items:center;justify-content:space-between}
         header img{width:294px;height:86px;object-fit:contain;object-position:left}
-        small,footer{font:650 31px body;color:${accent};letter-spacing:.04em}
+        footer{font:650 31px body;color:${accent};letter-spacing:.04em}
         h1{font:650 ${
           brand === 'reiknis' ? 77 : 88
         }px/1.04 brand;letter-spacing:-.037em;text-wrap:balance;margin:0;display:flex;align-items:center;height:${
@@ -109,7 +109,7 @@ async function render(input, out) {
       </style><main><header><img src="${asset(
         join(root, mark),
         'image/svg+xml'
-      )}"><small>${brand === 'yarnkin' ? '' : 'SÝNIGÖGN'}</small></header>
+      )}"></header>
       <h1></h1><section><img></section><p></p><footer><aside>${'<i></i>'.repeat(
         scenes.length
       )}</aside>${domain}</footer></main></html>`);

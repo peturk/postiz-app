@@ -11,7 +11,7 @@ const draft = {
   description: 'Handvirkur innlestur',
   facebook: 'Færsla',
   instagram: 'Færsla',
-  visual: 'Sýnigögn',
+  visual: 'Kvittun',
   framing: 'Báðar tölur sjást.',
   alt: 'Færsla merkt 1042.',
   soundPlan: 'silent',

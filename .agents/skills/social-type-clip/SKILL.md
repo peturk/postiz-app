@@ -7,7 +7,8 @@ description: Produce short silent feature clips, screen demonstrations or an occ
 
 Choose two or three distinct moments from a public demo, an authorized recording or the brand's own material.
 Use the problem or object, the visible action and the resulting state.
-Keep the exact control text and label fictional operational data.
+Keep the exact control text.
+Use invented operational data with ordinary names, and add no sample label to it.
 Inspect the full recording for identifiers, notices and unrelated tabs.
 If footage is missing, return a shot list and the one capture needed.
 Never fabricate a product screen or generate a replacement mascot.
