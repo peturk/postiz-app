@@ -48,6 +48,9 @@ Never request documents or identifiers in replies.
 
 Use the original `public/brand/lockup-light.svg` or `lockup-dark.svg` on its intended surface.
 Follow the Lyng web palette of aubergine and plum on warm paper.
+The one owned illustration is the shoe box of the front page (`src/web/routes/landing/assets/` in the accounting repo, PK's choice of 2026-12-22): full of receipts for the mess, tidy for the order after it.
+Its receipts are made up, so keep the `Sýnigögn` label on it.
+The block mark is the logo and never an illustration.
 Preserve native app colors in mobile captures.
 Show status in words as well as color.
 Use plain text or owned media on Facebook until Reiknís has an approved color preset.

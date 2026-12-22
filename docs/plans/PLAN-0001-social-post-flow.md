@@ -164,7 +164,7 @@ Everything else below is planned; `social-compose` refuses a Ticket value until 
 - Audience: parents of young children, Iceland plus later international.
 - Voice: warm, bedtime, storybook, Reykjavik.
 - Talk to parents, not to children on Facebook.
-- Visuals: official wordmark and the four-mascot cast (Refur, Bangsi, Ugla, Kanína) from yarnkin `mascot-art.ts`; the yarnball is retired (2026-09-24).
+- Visuals: official wordmark and the four-mascot cast (Refur, Bangsi, Ugla, Kanína) from the yarnkin repo; a whole mascot is a wool baby since 2026-12-22 and a small sign stays flat from `mascot-art.ts`; the yarnball is retired (2026-09-24).
 - Never redraw the mascot or wordmark.
 - Palette and chrome: Yarnkin `DESIGN.md` Cream and Starlight.
 - Forbidden: plum chrome, hard sell in the hook, Christmas cues unless the Ticket says so.

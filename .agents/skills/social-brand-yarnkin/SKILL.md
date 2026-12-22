@@ -44,7 +44,11 @@ Use only official assets:
 
 - current guide and lockup: `web/src/web/assets/brand/kit/README.md` and `yarnkin-lockup.svg` in that folder
 - wordmark: `web/src/web/assets/brand/yarnkin-wordmark.png`
-- the cast: four mascots drawn as flat shape data in `web/src/web/components/creatures/mascot-art.ts` - Refur (fox), Bangsi (bear), Ugla (owl), Kanína (rabbit)
+- the cast: four mascots - Refur (fox), Bangsi (bear), Ugla (owl), Kanína (rabbit) - in two official forms:
+  - a whole mascot is a wool baby (PK's choice of 2026-12-22, which replaces the September rule against knitted and felted looks).
+    Capture it from the running site, or render it with `scripts/brand/wool_cast.py`.
+    The files in `web/src/web/assets/wool/` are layers without a face, so never lay them together by hand.
+  - a small sign, the logo, the app icon and a capture of the phone apps stay flat, from the shape data in `web/src/web/components/creatures/mascot-art.ts`
 - story art: the approved public reader in the selected language.
   Never generate character or story art.
 
@@ -56,7 +60,7 @@ Facebook color backgrounds (locked; any other preset fails the checker):
 - `1679248482160767` Light blue illustration
 - `323371698179784` Sunset red illustration
 
-Never redraw, restyle, or generate the mascots or the wordmark; render them from the source shapes.
+Never redraw, restyle, or generate the mascots or the wordmark; take them only from the sources above.
 In copy the mascots go by their names exactly as `mascot-art.ts` spells them, inflected as normal Icelandic nouns (Bangsi, Bangsa; Refur, Ref).
 Never generate letterforms.
 Never present photorealistic AI imagery as a real photograph; illustrated or stylized art only.
