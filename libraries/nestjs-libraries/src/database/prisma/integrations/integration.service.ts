@@ -1060,9 +1060,11 @@ export class IntegrationService {
 
       // Platforms that report days late (YouTube, LinkedIn followers) return
       // fewer days for the current period: compare the same number of days
-      // from the start of each period, not a full period with a partial one
+      // from the start of each period, not a full period with a partial one.
+      // An average compares with any number of days
       const comparable =
         earlier &&
+        !metric.average &&
         metric.data?.length > 1 &&
         earlier.data?.length > metric.data.length
           ? { ...earlier, data: earlier.data.slice(0, metric.data.length) }

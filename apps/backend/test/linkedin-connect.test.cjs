@@ -126,6 +126,23 @@ test('the total of a ratio keeps two decimals of its percentage', () => {
   assert.equal(engagement.total, '0.0343');
 });
 
+test('an average compares with the whole period before', () => {
+  const engagement = (totals) => [
+    {
+      label: 'Engagement',
+      average: true,
+      ratio: true,
+      data: totals.map((total) => ({ total })),
+    },
+  ];
+  const [now] = IntegrationService.prototype.withPeriodTotals(
+    engagement([0.04, 0.04, 0.04]),
+    engagement([0.02, 0.02, 0.02, 0.08, 0.08, 0.08, 0.08]),
+    7
+  );
+  assert.equal(now.previous.total, '0.0543');
+});
+
 for (const [kind, parameter] of [
   ['share', 'shares'],
   ['ugcPost', 'ugcPosts'],
