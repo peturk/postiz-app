@@ -68,8 +68,13 @@ test('the Page actions are registered as provider tools', () => {
     'messengerConversation',
     'messengerReply',
   ]);
+});
+
+test('connecting asks once for the scopes of the Page tools', async () => {
+  const { url } = await provider.generateAuthUrl();
+  const asked = new URL(url).searchParams.get('scope').split(',');
   for (const scope of ['pages_manage_metadata', 'pages_messaging']) {
-    assert.ok(provider.scopes.includes(scope), scope);
+    assert.equal(asked.filter((s) => s === scope).length, 1, scope);
   }
 });
 

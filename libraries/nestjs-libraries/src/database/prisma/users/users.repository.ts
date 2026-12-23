@@ -3,10 +3,12 @@ import {
   PrismaTransaction,
 } from '@gitroom/nestjs-libraries/database/prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
+import { createHash } from 'crypto';
 import { Provider, Role } from '@prisma/client';
 import { AuthService } from '@gitroom/helpers/auth/auth.service';
 import { UserDetailDto } from '@gitroom/nestjs-libraries/dtos/users/user.details.dto';
 import { EmailNotificationsDto } from '@gitroom/nestjs-libraries/dtos/users/email-notifications.dto';
+import { TimezoneDto } from '@gitroom/nestjs-libraries/dtos/users/timezone.dto';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 
 @Injectable()
@@ -73,6 +75,7 @@ export class UsersRepository {
   getImpersonateUser(name: string) {
     return this._user.model.user.findMany({
       where: {
+        deletedAt: null,
         OR: [
           {
             name: {
@@ -104,18 +107,31 @@ export class UsersRepository {
     return this._user.model.user.findFirst({
       where: {
         id,
+        deletedAt: null,
       },
     });
   }
 
-  getUserByEmail(email: string) {
-    return this._user.model.user.findFirst({
+  async isAccountDeleted(id: string) {
+    const user = await this._user.model.user.findUnique({
+      where: { id },
+      select: { deletedAt: true },
+    });
+    return !!user?.deletedAt;
+  }
+
+  async getUserByEmail(email: string) {
+    // Postgres compares an insensitive equals with ILIKE, where "%" and "_"
+    // (valid in an email) match any characters: only the address itself
+    // counts
+    const users = await this._user.model.user.findMany({
       where: {
         email: {
           equals: email,
           mode: 'insensitive',
         },
         providerName: Provider.LOCAL,
+        deletedAt: null,
       },
       include: {
         picture: {
@@ -125,7 +141,13 @@ export class UsersRepository {
           },
         },
       },
+      take: 50,
     });
+
+    return (
+      users.find((user) => user.email.toLowerCase() === email.toLowerCase()) ||
+      null
+    );
   }
 
   getUserWithActiveSubscriptionByEmail(email: string, excludeUserId: string) {
@@ -133,6 +155,7 @@ export class UsersRepository {
       where: {
         email,
         id: { not: excludeUserId },
+        deletedAt: null,
         organizations: {
           some: {
             role: Role.SUPERADMIN,
@@ -153,6 +176,11 @@ export class UsersRepository {
       },
       data: {
         activated: true,
+        // the activation link is a sign-in token too: it stops there
+        sessionsValidAfter: new Date(),
+      },
+      select: {
+        id: true,
       },
     });
   }
@@ -162,6 +190,44 @@ export class UsersRepository {
       where: {
         providerId,
         providerName: provider,
+        deletedAt: null,
+      },
+    });
+  }
+
+  async deleteAccount(userId: string) {
+    const user = await this._user.model.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user || user.deletedAt) {
+      return;
+    }
+
+    const hash = (value: string) =>
+      createHash('md5').update(value).digest('hex');
+
+    // Hash the identifying fields instead of removing the row, the random
+    // suffix keeps [email, providerName] unique if the same email is deleted
+    // more than once
+    return this._user.model.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        email: `deleted_${hash(user.email.toLowerCase())}_${makeId(5)}`,
+        password: null,
+        name: user.name ? hash(user.name) : null,
+        lastName: user.lastName ? hash(user.lastName) : null,
+        providerId: user.providerId ? hash(user.providerId) : null,
+        bio: null,
+        ip: null,
+        agent: null,
+        account: null,
+        pictureId: null,
+        deletedAt: new Date(),
       },
     });
   }
@@ -174,6 +240,11 @@ export class UsersRepository {
       },
       data: {
         password: AuthService.hashPassword(password),
+        // a new password signs out every session (and reset link) before it
+        sessionsValidAfter: new Date(),
+      },
+      select: {
+        id: true,
       },
     });
   }
@@ -240,6 +311,7 @@ export class UsersRepository {
         sendSuccessEmails: true,
         sendFailureEmails: true,
         sendStreakEmails: true,
+        sendInfoEmails: true,
       },
     });
   }
@@ -253,6 +325,74 @@ export class UsersRepository {
         sendSuccessEmails: body.sendSuccessEmails,
         sendFailureEmails: body.sendFailureEmails,
         sendStreakEmails: body.sendStreakEmails,
+        sendInfoEmails: body.sendInfoEmails,
+      },
+    });
+  }
+
+  getReviewAsk(userId: string) {
+    return this._user.model.user.findUnique({
+      where: {
+        id: userId,
+        deletedAt: null,
+      },
+      select: {
+        createdAt: true,
+        reviewAskCount: true,
+        reviewAskedAt: true,
+        reviewClickedAt: true,
+        reviewOptOutAt: true,
+        reviewBannerClosedAt: true,
+      },
+    });
+  }
+
+  // Only one of the digests sent at the same time to a user of many
+  // organizations claims the ask
+  async claimReviewAsk(
+    userId: string,
+    lastAskedAt: Date | null,
+    reviewAskCount: number
+  ) {
+    const { count } = await this._user.model.user.updateMany({
+      where: {
+        id: userId,
+        reviewAskedAt: lastAskedAt,
+      },
+      data: {
+        reviewAskedAt: new Date(),
+        reviewAskCount,
+      },
+    });
+
+    return count > 0;
+  }
+
+  async setReviewAsk(
+    userId: string,
+    field: 'reviewClickedAt' | 'reviewOptOutAt' | 'reviewBannerClosedAt'
+  ) {
+    await this._user.model.user.updateMany({
+      where: {
+        id: userId,
+        [field]: null,
+      },
+      data: {
+        [field]: new Date(),
+      },
+    });
+  }
+
+  async updateTimezone(userId: string, body: TimezoneDto) {
+    await this._user.model.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        timezoneName: body.timezoneName || null,
+      },
+      select: {
+        id: true,
       },
     });
   }

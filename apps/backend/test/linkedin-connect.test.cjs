@@ -10,6 +10,9 @@ const {
 const {
   LinkedinPageProvider,
 } = require('../dist/libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider');
+const {
+  IntegrationService,
+} = require('../dist/libraries/nestjs-libraries/src/database/prisma/integrations/integration.service');
 
 const token = 'local-simulated-linkedin-token';
 const realFetch = globalThis.fetch;
@@ -105,11 +108,22 @@ test('the engagement of a page averages the days with impressions', async () => 
   const seen = await engagementOf([day(0, 8, 0.25), day(86400000, 0, 0)]);
   assert.equal(seen.average, true);
   assert.ok(seen.data.length > 0);
-  assert.ok(seen.data.every(({ total }) => total === 25));
-  // a new page has no posts yet: an average of nothing would print NaN%
-  const empty = await engagementOf([]);
-  assert.deepEqual(empty.data, []);
-  assert.equal(empty.average, undefined);
+  // the screens print a ratio as a percentage
+  assert.equal(seen.ratio, true);
+  assert.ok(seen.data.every(({ total }) => total === 0.25));
+  assert.deepEqual((await engagementOf([])).data, []);
+});
+
+test('the total of a ratio keeps two decimals of its percentage', () => {
+  const [engagement] = IntegrationService.prototype.withPeriodTotals([
+    {
+      label: 'Engagement',
+      average: true,
+      ratio: true,
+      data: [{ total: 0.0341 }, { total: 0.0344 }],
+    },
+  ]);
+  assert.equal(engagement.total, '0.0343');
 });
 
 for (const [kind, parameter] of [
@@ -145,9 +159,8 @@ for (const [kind, parameter] of [
     );
     const impressions = numbers.find((n) => n.label === 'Impressions');
     assert.equal(Number(impressions.data[0].total), 42);
-    // the screens print an average as a percentage, and round anything else
     const engagement = numbers.find((n) => n.label === 'Engagement');
-    assert.equal(engagement.average, true);
-    assert.equal(Number(engagement.data[0].total), 12.5);
+    assert.equal(engagement.ratio, true);
+    assert.equal(Number(engagement.data[0].total), 0.125);
   });
 }
